@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Suisse+Int%27l:wght@300;400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&family=Figtree:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0d0d;
+    --bg-2: #111111;
+    --surface: #161616;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #e8e6e0;
+    --text-muted: #7a7870;
+    --text-dim: #3f3e3b;
+    --accent: #c8b89a;
+    --accent-dim: rgba(200,184,154,0.15);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Figtree', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: var(--font-body); font-weight: 300; scroll-behavior: smooth; }
+  body { min-height: 100vh; overflow-x: hidden; }
+
+  /* ── PAGE ROUTER ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem; height: 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,13,13,0.85);
+    backdrop-filter: blur(16px);
+  }
+  .nav-logo {
+    font-family: var(--font-display); font-size: 1.2rem; font-weight: 300;
+    letter-spacing: 0.12em; color: var(--text); cursor: pointer;
+    text-decoration: none; text-transform: uppercase;
+  }
+  .nav-links { display: flex; align-items: center; gap: 0; }
+  .nav-item { position: relative; }
+  .nav-link {
+    display: flex; align-items: center; gap: 5px;
+    padding: 0 1.1rem; height: 60px;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 300;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none; cursor: pointer;
+    border: none; background: none;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: var(--text); }
+  .nav-link .arrow { font-size: 0.55rem; transition: transform 0.2s; }
+  .nav-item:hover .arrow { transform: rotate(180deg); }
+
+  .dropdown {
+    position: absolute; top: 60px; left: 0; min-width: 180px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    opacity: 0; pointer-events: none; transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .nav-item:hover .dropdown { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .dropdown a {
+    display: block; padding: 0.7rem 1.2rem;
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted); text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+  .dropdown a:last-child { border-bottom: none; }
+  .dropdown a:hover { color: var(--text); background: var(--surface); }
+
+  /* ── HERO SLIDESHOW ── */
+  #page-home { position: relative; }
+
+  .hero {
+    position: relative; width: 100%; height: 100vh;
+    overflow: hidden; background: #0a0a0a;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 1.2s ease;
+    background-size: cover; background-position: center;
+  }
+  .slide.active { opacity: 1; }
+
+  /* Placeholder gradient slides (replace with real images) */
+  .slide-1 { background: linear-gradient(135deg, #1a1410 0%, #2d2218 40%, #1a1410 100%);
+    background-image: url('https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1600&q=80'); }
+  .slide-2 { background: linear-gradient(135deg, #111418 0%, #1c2228 40%, #111418 100%);
+    background-image: url('https://images.unsplash.com/photo-1431576901776-e539bd916ba2?w=1600&q=80'); }
+  .slide-3 { background: linear-gradient(135deg, #0e1114 0%, #181c20 40%, #0e1114 100%);
+    background-image: url('https://images.unsplash.com/photo-1481026469463-66327c86e544?w=1600&q=80'); }
+  .slide-4 { background: linear-gradient(135deg, #12100e 0%, #201c18 40%, #12100e 100%);
+    background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80'); }
+
+  .slide::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(13,13,13,0.3) 0%, rgba(13,13,13,0.5) 100%);
+  }
+
+  .hero-content {
+    position: absolute; bottom: 4rem; left: 2.5rem; z-index: 2;
+  }
+  .hero-index {
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--accent); margin-bottom: 0.8rem; text-transform: uppercase;
+  }
+  .hero-title {
+    font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300; line-height: 1.05; color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .slide-controls {
+    position: absolute; bottom: 4.2rem; right: 2.5rem; z-index: 2;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .slide-dot {
+    width: 24px; height: 1px; background: var(--text-dim);
+    cursor: pointer; transition: background 0.3s, width 0.3s;
+  }
+  .slide-dot.active { width: 40px; background: var(--accent); }
+
+  .scroll-hint {
+    position: absolute; bottom: 1.8rem; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--text-dim); text-transform: uppercase;
+    animation: nudge 2.5s ease-in-out infinite;
+  }
+  .scroll-hint::after { content: ''; width: 1px; height: 32px; background: var(--text-dim); }
+  @keyframes nudge { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
+
+  /* ── ABOUT SECTION ── */
+  .about-section {
+    padding: 8rem 2.5rem; max-width: 900px;
+    display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; align-items: start;
+  }
+  .about-label {
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--text-muted); text-transform: uppercase; padding-top: 0.4rem;
+  }
+  .about-text {
+    font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+    font-weight: 300; line-height: 1.55; color: var(--text);
+  }
+
+  /* ── WORK PAGE ── */
+  #page-work { padding-top: 60px; }
+
+  .work-header {
+    padding: 5rem 2.5rem 3rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  .work-title {
+    font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300; letter-spacing: -0.01em;
+  }
+  .work-count {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.12em; color: var(--text-muted);
+    text-transform: uppercase; padding-bottom: 0.5rem;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .work-card {
+    background: var(--bg); cursor: pointer; overflow: hidden;
+    position: relative; aspect-ratio: 4/3;
+    transition: background 0.3s;
+  }
+  .work-card:hover { background: var(--surface); }
+  .work-card-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.6s ease, opacity 0.3s;
+    opacity: 0.75;
+  }
+  .work-card:hover .work-card-img { transform: scale(1.03); opacity: 0.9; }
+  .work-card-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 3rem; color: var(--text-dim);
+    background-size: cover; background-position: center;
+    transition: transform 0.6s ease;
+  }
+  .work-card:hover .work-card-img-placeholder { transform: scale(1.03); }
+  .work-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(13,13,13,0.85) 0%, transparent 55%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.5rem;
+  }
+  .work-card-num {
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--accent); margin-bottom: 0.4rem; text-transform: uppercase;
+  }
+  .work-card-title {
+    font-family: var(--font-display); font-size: 1.4rem; font-weight: 300;
+    color: var(--text); line-height: 1.1; margin-bottom: 0.3rem;
+  }
+  .work-card-type {
+    font-family: var(--font-mono); font-size: 0.63rem; letter-spacing: 0.1em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .work-card-arrow {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    width: 32px; height: 32px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 0.25s, transform 0.25s;
+    font-size: 0.8rem; color: var(--text);
+  }
+  .work-card:hover .work-card-arrow { opacity: 1; transform: translateY(0); }
+
+  /* ── PROJECT PAGE ── */
+  #page-project { padding-top: 60px; }
+
+  .project-back {
+    padding: 1.5rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.68rem;
+    letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase;
+    cursor: pointer; transition: color 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .project-back:hover { color: var(--text); }
+
+  .project-hero-img {
+    width: 100%; height: 55vh;
+    background-size: cover; background-position: center;
+    background-color: var(--surface);
+  }
+
+  .project-body { padding: 4rem 2.5rem; display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; max-width: 1100px; }
+  .project-title {
+    font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300; line-height: 1.08; margin-bottom: 1.5rem;
+  }
+  .project-title em { font-style: italic; color: var(--accent); }
+  .project-desc {
+    font-size: 0.95rem; line-height: 1.75; color: var(--text-muted); max-width: 580px;
+  }
+  .project-meta { padding-top: 0.4rem; }
+  .meta-item { padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .meta-label {
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .meta-value { font-size: 0.88rem; color: var(--text-muted); }
+
+  .project-gallery {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+    background: var(--border); margin-top: 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .gallery-img {
+    aspect-ratio: 4/3; background-size: cover; background-position: center;
+    background-color: var(--surface);
+  }
+
+  /* ── ABOUT PAGE ── */
+  #page-about { padding-top: 60px; }
+  .about-page-body { padding: 5rem 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; max-width: 1000px; }
+  .about-page-title { font-family: var(--font-display); font-size: clamp(2rem,4vw,3rem); font-weight: 300; margin-bottom: 2rem; }
+  .about-page-text { font-size: 0.95rem; line-height: 1.8; color: var(--text-muted); }
+  .about-page-text p { margin-bottom: 1.2rem; }
+  .services-list { list-style: none; }
+  .services-list li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+  .services-list li span { color: var(--text-dim); }
+
+  /* ── CONTACT PAGE ── */
+  #page-contact { padding-top: 60px; }
+  .contact-body { padding: 5rem 2.5rem; max-width: 600px; }
+  .contact-title { font-family: var(--font-display); font-size: clamp(2rem,4vw,3rem); font-weight: 300; margin-bottom: 0.5rem; }
+  .contact-sub { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3rem; }
+  .contact-links { display: flex; flex-direction: column; gap: 0; }
+  .contact-link {
+    padding: 1.2rem 0; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.95rem; color: var(--text-muted); cursor: pointer;
+    text-decoration: none; transition: color 0.2s;
+  }
+  .contact-link:hover { color: var(--text); }
+  .contact-link-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--text-dim); text-transform: uppercase; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 6rem; padding: 2rem 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em;
+    color: var(--text-dim); text-transform: uppercase;
+  }
+
+  /* ── HAMBURGER (mobile nav) ── */
+  .nav-hamburger {
+    display: none; flex-direction: column; justify-content: center; gap: 5px;
+    width: 36px; height: 36px; cursor: pointer; background: none; border: none; padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block; width: 100%; height: 1px; background: var(--text-muted);
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none; position: fixed; top: 60px; left: 0; right: 0; z-index: 99;
+    background: var(--bg-2); border-bottom: 1px solid var(--border);
+    flex-direction: column;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+    color: var(--text-muted); text-decoration: none; text-transform: uppercase;
+    cursor: pointer; transition: color 0.15s, background 0.15s;
+  }
+  .mobile-menu a:hover { color: var(--text); background: var(--surface); }
+  .mobile-menu .mobile-section-label {
+    padding: 0.6rem 1.5rem 0.3rem;
+    font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.18em;
+    color: var(--text-dim); text-transform: uppercase;
+    background: var(--bg);
+  }
+
+  /* ── TABLET (≤900px) ── */
+  @media (max-width: 900px) {
+    .about-section {
+      grid-template-columns: 1fr; gap: 1.5rem; padding: 5rem 1.5rem;
+    }
+    .project-body {
+      grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem;
+    }
+    .project-desc { max-width: 100%; }
+    .about-page-body {
+      grid-template-columns: 1fr; gap: 3rem; padding: 4rem 1.5rem;
+    }
+    .work-header { padding: 3rem 1.5rem 2rem; }
+    .work-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  }
+
+  /* ── MOBILE (≤640px) ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 1.2rem; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+
+    .hero-content { left: 1.2rem; bottom: 3rem; }
+    .slide-controls { right: 1.2rem; bottom: 3.2rem; }
+    .scroll-hint { display: none; }
+
+    .about-section { padding: 3.5rem 1.2rem; gap: 1rem; }
+    .about-text { font-size: clamp(1.1rem, 4.5vw, 1.4rem); }
+
+    .work-header { padding: 2.5rem 1.2rem 1.5rem; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+    .work-grid { grid-template-columns: 1fr; }
+    .work-card { aspect-ratio: 3/2; }
+
+    .project-back { padding: 1rem 1.2rem; }
+    .project-hero-img { height: 38vh; }
+    .project-body { padding: 2.5rem 1.2rem; gap: 2rem; }
+    .project-gallery { grid-template-columns: 1fr; }
+
+    .about-page-body { padding: 3rem 1.2rem; gap: 2.5rem; }
+
+    .contact-body { padding: 3rem 1.2rem; }
+
+    footer { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.5rem 1.2rem; }
+    footer span:not(:first-child) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">Studio&thinsp;/&thinsp;Portfolio</a>
+  <div class="nav-links">
+    <div class="nav-item">
+      <span class="nav-link" onclick="showPage('work')">Work <span class="arrow">▾</span></span>
+      <div class="dropdown">
+        <a onclick="showProject(0)">Residential</a>
+        <a onclick="showProject(1)">Commercial</a>
+        <a onclick="showProject(2)">Cultural</a>
+        <a onclick="showProject(3)">Urban Design</a>
+        <a onclick="showPage('work')">All Projects →</a>
+      </div>
+    </div>
+    <div class="nav-item">
+      <span class="nav-link" onclick="showPage('about')">About <span class="arrow">▾</span></span>
+      <div class="dropdown">
+        <a onclick="showPage('about')">Studio</a>
+        <a onclick="showPage('about')">Process</a>
+        <a onclick="showPage('about')">Services</a>
+      </div>
+    </div>
+    <span class="nav-link" onclick="showPage('contact')">Contact</span>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <div class="mobile-section-label">Work</div>
+  <a onclick="mobileNav('work')">All Projects</a>
+  <a onclick="mobileNav(null, 0)">Residential</a>
+  <a onclick="mobileNav(null, 1)">Commercial</a>
+  <a onclick="mobileNav(null, 2)">Cultural</a>
+  <a onclick="mobileNav(null, 3)">Urban Design</a>
+  <div class="mobile-section-label">Studio</div>
+  <a onclick="mobileNav('about')">About</a>
+  <a onclick="mobileNav('contact')">Contact</a>
+</div>
+
+<!-- ═══ HOME PAGE ═══ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="slide slide-1 active"></div>
+    <div class="slide slide-2"></div>
+    <div class="slide slide-3"></div>
+    <div class="slide slide-4"></div>
+
+    <div class="hero-content">
+      <div class="hero-index" id="hero-index">01 / 04</div>
+      <h1 class="hero-title" id="hero-title">Architecture<br>as <em>inhabited</em><br>form.</h1>
+    </div>
+
+    <div class="slide-controls" id="slide-controls"></div>
+    <div class="scroll-hint">Scroll</div>
+  </div>
+
+  <section class="about-section">
+    <div class="about-label">Practice</div>
+    <p class="about-text">
+      We design spaces that hold memory, absorb light, and resist the ordinary. From private residences to civic structures — built with precision, conceived with restraint.
+    </p>
+  </section>
+
+  <footer>
+    <span>Studio / Portfolio</span>
+    <span>Architecture & 3D Design</span>
+    <span>© 2024</span>
+  </footer>
+</div>
+
+<!-- ═══ WORK PAGE ═══ -->
+<div id="page-work" class="page">
+  <div class="work-header">
+    <h2 class="work-title">Selected Work</h2>
+    <span class="work-count">06 Projects</span>
+  </div>
+
+  <div class="work-grid" id="work-grid"></div>
+
+  <footer>
+    <span>Studio / Portfolio</span>
+    <span>Selected Work</span>
+    <span>© 2024</span>
+  </footer>
+</div>
+
+<!-- ═══ PROJECT PAGE ═══ -->
+<div id="page-project" class="page">
+  <div class="project-back" onclick="showPage('work')">← All Work</div>
+  <div class="project-hero-img" id="project-hero-img"></div>
+  <div class="project-body">
+    <div>
+      <h1 class="project-title" id="project-title"></h1>
+      <p class="project-desc" id="project-desc"></p>
+    </div>
+    <div class="project-meta" id="project-meta"></div>
+  </div>
+  <div class="project-gallery" id="project-gallery"></div>
+  <footer>
+    <span>Studio / Portfolio</span>
+    <span id="project-footer-title"></span>
+    <span>© 2024</span>
+  </footer>
+</div>
+
+<!-- ═══ ABOUT PAGE ═══ -->
+<div id="page-about" class="page">
+  <div class="about-page-body">
+    <div>
+      <h2 class="about-page-title">The Studio</h2>
+      <div class="about-page-text">
+        <p>We are an architecture and design studio working across scales — from the intimate to the civic. Our practice is rooted in a belief that thoughtful space has the power to change the way people inhabit the world.</p>
+        <p>Founded in 2015, the studio has completed projects across residential, cultural, and urban contexts. Each project begins with a sustained conversation about use, light, and the nature of the site.</p>
+        <p>We work with a small team, deeply invested in each project from initial sketch to final detail.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 300; margin-bottom: 1.5rem; color: var(--text);">Services</h3>
+      <ul class="services-list">
+        <li>Architectural Design <span>→</span></li>
+        <li>Interior Architecture <span>→</span></li>
+        <li>3D Visualisation <span>→</span></li>
+        <li>Urban & Masterplan <span>→</span></li>
+        <li>Renovation & Retrofit <span>→</span></li>
+        <li>Design Consultancy <span>→</span></li>
+      </ul>
+    </div>
+  </div>
+  <footer>
+    <span>Studio / Portfolio</span>
+    <span>About</span>
+    <span>© 2024</span>
+  </footer>
+</div>
+
+<!-- ═══ CONTACT PAGE ═══ -->
+<div id="page-contact" class="page">
+  <div class="contact-body">
+    <h2 class="contact-title">Get in Touch</h2>
+    <p class="contact-sub">New commissions & enquiries</p>
+    <div class="contact-links">
+      <a class="contact-link" href="/cdn-cgi/l/email-protection#cda5a8a1a1a28dbeb9b8a9a4a2e3aea2a0">
+        <div>
+          <div class="contact-link-label">Email</div>
+          <div><span class="__cf_email__" data-cfemail="b4dcd1d8d8dbf4c7c0c1d0dddb9ad7dbd9">[email&#160;protected]</span></div>
+        </div>
+        <span style="color: var(--accent)">→</span>
+      </a>
+      <a class="contact-link" href="#">
+        <div>
+          <div class="contact-link-label">Instagram</div>
+          <div>@studio.portfolio</div>
+        </div>
+        <span style="color: var(--accent)">→</span>
+      </a>
+      <a class="contact-link" href="#">
+        <div>
+          <div class="contact-link-label">LinkedIn</div>
+          <div>Studio Portfolio</div>
+        </div>
+        <span style="color: var(--accent)">→</span>
+      </a>
+      <div class="contact-link">
+        <div>
+          <div class="contact-link-label">Location</div>
+          <div>New York, NY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>Studio / Portfolio</span>
+    <span>Contact</span>
+    <span>© 2024</span>
+  </footer>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const projects = [
+  {
+    id: 0,
+    num: '01',
+    title: 'House on the Ridge',
+    type: 'Residential',
+    year: '2023',
+    location: 'Hudson Valley, NY',
+    area: '3,400 sq ft',
+    desc: 'A single-family residence perched at the edge of a forested ridge. The building mediates between the drama of the landscape and the quietude of domestic life — orienting all principal rooms toward the valley below while sheltering the more private functions from prevailing winds.',
+    hero: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=900&q=75',
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900&q=75',
+      'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=900&q=75',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=75',
+    ]
+  },
+  {
+    id: 1,
+    num: '02',
+    title: 'Meridian Tower',
+    type: 'Commercial',
+    year: '2022',
+    location: 'Chicago, IL',
+    area: '42,000 sq ft',
+    desc: 'A speculative office tower proposal exploring the intersection of structural legibility and programmatic flexibility. The exoskeleton frame frees the floor plates of interior columns, allowing each level to be configured independently.',
+    hero: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=900&q=75',
+      'https://images.unsplash.com/photo-1493397212122-2b85dda8106b?w=900&q=75',
+      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=900&q=75',
+      'https://images.unsplash.com/photo-1460574283810-2aab119d8511?w=900&q=75',
+    ]
+  },
+  {
+    id: 2,
+    num: '03',
+    title: 'Archive of Small Things',
+    type: 'Cultural',
+    year: '2023',
+    location: 'Portland, OR',
+    area: '8,200 sq ft',
+    desc: 'A community archive and gallery for ephemeral objects. The building is organized around a central light well that distributes diffused northern light to every gallery space, ensuring consistent, soft illumination throughout the day.',
+    hero: 'https://images.unsplash.com/photo-1574958269340-fa927503f3dd?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1574958269340-fa927503f3dd?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1565372195458-9de0b320ef04?w=900&q=75',
+      'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=900&q=75',
+      'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=900&q=75',
+      'https://images.unsplash.com/photo-1531971589569-0d9370cbe1e5?w=900&q=75',
+    ]
+  },
+  {
+    id: 3,
+    num: '04',
+    title: 'Lakeshore Quarter',
+    type: 'Urban Design',
+    year: '2021',
+    location: 'Milwaukee, WI',
+    area: '14 acres',
+    desc: 'A mixed-use waterfront masterplan reconnecting an underutilised industrial shoreline to the city centre. The proposal establishes a new public edge to the lake — a sequence of plazas, canals, and planted terraces that structure the development without dominating it.',
+    hero: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=900&q=75',
+      'https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=900&q=75',
+      'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=900&q=75',
+      'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=900&q=75',
+    ]
+  },
+  {
+    id: 4,
+    num: '05',
+    title: 'The Quiet House',
+    type: 'Residential',
+    year: '2024',
+    location: 'Santa Fe, NM',
+    area: '2,100 sq ft',
+    desc: 'A desert retreat designed around thermal mass and passive cooling. Thick rammed-earth walls, deep overhangs, and a buried volume combine to maintain interior temperatures within a narrow comfort band without mechanical intervention.',
+    hero: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=900&q=75',
+      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=75',
+      'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=900&q=75',
+      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=75',
+    ]
+  },
+  {
+    id: 5,
+    num: '06',
+    title: 'Canopy Library',
+    type: 'Cultural',
+    year: '2022',
+    location: 'Austin, TX',
+    area: '11,500 sq ft',
+    desc: 'A public library conceived as a forest of columns — each structural element branching overhead into a continuous folded ceiling that channels daylight into the reading rooms below. The building is intended as a place of sustained, quiet occupation.',
+    hero: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1600&q=80',
+    thumb: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900&q=75',
+      'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=900&q=75',
+      'https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=900&q=75',
+      'https://images.unsplash.com/photo-1568667256549-094345857637?w=900&q=75',
+    ]
+  }
+];
+
+const slideData = [
+  { index: '01 / 04', title: 'Architecture<br>as <em>inhabited</em><br>form.' },
+  { index: '02 / 04', title: 'Space<br>that holds<br><em>memory.</em>' },
+  { index: '03 / 04', title: 'Light<br>as the first<br><em>material.</em>' },
+  { index: '04 / 04', title: 'Details<br>no one sees —<br><em>everyone feels.</em>' },
+];
+
+// Build work grid
+const grid = document.getElementById('work-grid');
+projects.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'work-card';
+  card.innerHTML = `
+    <div class="work-card-img-placeholder" style="background-image:url('${p.thumb}')"></div>
+    <div class="work-card-overlay">
+      <div class="work-card-num">${p.num}</div>
+      <div class="work-card-title">${p.title}</div>
+      <div class="work-card-type">${p.type} — ${p.year}</div>
+    </div>
+    <div class="work-card-arrow">→</div>
+  `;
+  card.addEventListener('click', () => showProject(i));
+  grid.appendChild(card);
+});
+
+// Build slide dots
+const dotsEl = document.getElementById('slide-controls');
+slideData.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goToSlide(i));
+  dotsEl.appendChild(dot);
+});
+
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.slide-dot');
+
+function goToSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+  document.getElementById('hero-index').textContent = slideData[n].index;
+  document.getElementById('hero-title').innerHTML = slideData[n].title;
+}
+
+setInterval(() => {
+  goToSlide((currentSlide + 1) % slides.length);
+}, 4500);
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function mobileNav(page, projectIdx) {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  if (projectIdx !== undefined) showProject(projectIdx);
+  else showPage(page);
+}
+
+function showProject(idx) {
+  const p = projects[idx];
+  document.getElementById('project-hero-img').style.backgroundImage = `url('${p.hero}')`;
+  document.getElementById('project-title').innerHTML = p.title.replace(' ', '<br>') + '<br><em>' + p.type + '</em>';
+  document.getElementById('project-desc').textContent = p.desc;
+  document.getElementById('project-footer-title').textContent = p.title;
+  document.getElementById('project-meta').innerHTML = `
+    <div class="meta-item"><div class="meta-label">Year</div><div class="meta-value">${p.year}</div></div>
+    <div class="meta-item"><div class="meta-label">Type</div><div class="meta-value">${p.type}</div></div>
+    <div class="meta-item"><div class="meta-label">Location</div><div class="meta-value">${p.location}</div></div>
+    <div class="meta-item"><div class="meta-label">Area</div><div class="meta-value">${p.area}</div></div>
+  `;
+  const ga
